@@ -30,8 +30,18 @@ class FakeLLM:
         self.calls = 0
         # The agent reads provider to pick the tool-loop vs the RAG path.
         self.settings = SimpleNamespace(provider="anthropic")
+        self.requests = []
 
-    def message(self, messages, system=None, tools=None, max_tokens=None):
+    def message(self, messages, system=None, tools=None, max_tokens=None, tool_choice=None):
+        # Like the real Messages API: a history holding tool blocks needs tools.
+        has_tool_blocks = any(
+            isinstance(m["content"], list)
+            and any(isinstance(b, dict) and b.get("type") == "tool_result" for b in m["content"])
+            for m in messages
+        )
+        if has_tool_blocks and not tools:
+            raise ValueError("requests with tool_use/tool_result blocks must define tools")
+        self.requests.append({"tools": tools, "tool_choice": tool_choice})
         resp = self.responses[self.calls]
         self.calls += 1
         return resp
@@ -92,3 +102,18 @@ def test_agent_flags_ungrounded_citation():
     assert result.cited_ids == [1]
     assert result.seen_ids == [0]
     assert result.grounded is False
+
+
+def test_agent_answers_when_step_budget_runs_out():
+    # The model keeps calling tools until max_steps; the forced final answer
+    # must still send the tools (history has tool blocks) but forbid new calls.
+    llm = FakeLLM([
+        _tool_use("Searching.", "search_places", {"query": "hospital"}),
+        _final("Waverly Hills Sanatorium [0]."),
+    ])
+    agent = CryptAgent(retriever=FakeRetriever(), llm=llm)
+    result = agent.answer("Most haunted hospital?", max_steps=1)
+    assert result.answer == "Waverly Hills Sanatorium [0]."
+    assert result.grounded is True
+    assert llm.requests[-1]["tools"]
+    assert llm.requests[-1]["tool_choice"] == {"type": "none"}

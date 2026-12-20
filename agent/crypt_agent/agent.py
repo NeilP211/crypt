@@ -104,7 +104,14 @@ class CryptAgent:
         messages.append(
             {"role": "user", "content": "Stop searching and answer now with citations."}
         )
-        resp = self.llm.message(messages, system=SYSTEM_PROMPT)
+        # The history holds tool blocks, so the API needs the tools defined;
+        # tool_choice "none" stops the model from calling them again.
+        resp = self.llm.message(
+            messages,
+            system=SYSTEM_PROMPT,
+            tools=TOOL_SCHEMAS,
+            tool_choice={"type": "none"},
+        )
         cited = sorted({int(m) for m in _CITE_RE.findall(resp.text)})
         return AgentResult(
             question=question,

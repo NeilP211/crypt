@@ -49,12 +49,13 @@ class LLM:
         system: str | None = None,
         tools: list[dict] | None = None,
         max_tokens: int | None = None,
+        tool_choice: dict | None = None,
     ) -> LLMResponse:
         if self.settings.provider == "ollama":
             return self._ollama_message(messages, system, max_tokens)
-        return self._anthropic_message(messages, system, tools, max_tokens)
+        return self._anthropic_message(messages, system, tools, max_tokens, tool_choice)
 
-    def _anthropic_message(self, messages, system, tools, max_tokens) -> LLMResponse:
+    def _anthropic_message(self, messages, system, tools, max_tokens, tool_choice=None) -> LLMResponse:
         kwargs: dict = {
             "model": self.settings.model,
             "max_tokens": max_tokens or self.settings.max_tokens,
@@ -64,6 +65,8 @@ class LLM:
             kwargs["system"] = system
         if tools:
             kwargs["tools"] = tools
+        if tool_choice:
+            kwargs["tool_choice"] = tool_choice
         resp = self.client.messages.create(**kwargs)
 
         text_parts: list[str] = []
