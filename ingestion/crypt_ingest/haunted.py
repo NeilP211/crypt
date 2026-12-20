@@ -1,7 +1,7 @@
 """Load the Shadowlands Haunted Places dataset (Kaggle:
 ``sujaykapadnis/haunted-places``) into `RawLocation`s.
 
-These ~22k US locations have coordinates and a written description but no
+These ~11k US locations have coordinates and a written description but no
 image, so they are embedded with CLIP's *text* encoder (see `embed.py`) rather
 than downloaded photos. CSV columns: city, country, description, location,
 state, state_abbrev, longitude, latitude, city_longitude, city_latitude.

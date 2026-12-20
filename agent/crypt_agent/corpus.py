@@ -1,7 +1,7 @@
 """The Crypt corpus: real haunted and abandoned places with lore text.
 
 Source is the Shadowlands Haunted Places dataset (Kaggle
-``sujaykapadnis/haunted-places``): ~22k US locations, each with a name, a
+``sujaykapadnis/haunted-places``): ~11k US locations, each with a name, a
 written description of the haunting, a city/state, and coordinates. We
 normalize it into a flat ``corpus.jsonl`` the retrieval layer can load with
 no database running.
