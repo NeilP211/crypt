@@ -56,12 +56,13 @@ command once `ANTHROPIC_API_KEY` is set.
 ## Run it
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e .
+python -m venv .venv && source .venv/bin/activate && pip install -e .
 python -m crypt_agent.cli build-corpus          # real data from Kaggle
 python -m crypt_agent.cli search "abandoned asylum" --state Ohio
 export ANTHROPIC_API_KEY=sk-ant-...              # for the agent + judge
 python -m crypt_agent.cli ask "what haunts the lighthouses of the Outer Banks?"
 python -m crypt_agent.cli eval                   # retrieval + judge metrics
+uvicorn crypt_agent.api:app --port 8088          # backs the web app's Ask box
 ```
 
 Retrieval, the corpus builder, and the eval's retrieval half run with no API
